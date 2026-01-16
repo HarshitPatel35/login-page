@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Colorful Login</title>
+
+<style>
+*{
+  box-sizing: border-box;
+}
+
+body{
+  font-family: Arial;
+  background: linear-gradient(135deg, #cbcbcb, #dedede);
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* main card */
+.login-box{
+  width: 360px;
+  padding: 26px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: fade 0.8s ease;
+}
+
+h2{
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.tag{
+  text-align: center;
+  font-size: 13px;
+  color: gray;
+  margin-bottom: 16px;
+}
+
+/* inputs */
+.input{
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 2px solid #eee;
+}
+
+.input:focus{
+  border: 2px solid #845ec2;
+  box-shadow: 0 0 12px rgba(132,94,194,0.3);
+  outline: none;
+}
+
+/* button */
+.btn{
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  margin-top: 10px;
+  color: white;
+  background: linear-gradient(to right, #141217, #000000);
+  cursor: pointer;
+}
+
+/* row */
+.row{
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+a{
+  text-decoration: none;
+  color: #845ec2;
+}
+
+/* animation */
+@keyframes fade{
+  from{ opacity:0; transform: translateY(20px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>Sign in</h2>
+  <div class="tag">Please login to continue</div>
+
+  <form id="loginForm">
+    <input class="input" type="text" id="email" placeholder="Gmail address" required>
+    <input class="input" type="password" id="password" placeholder="Password" required>
+
+    <button class="btn" type="submit">Login</button>
+
+    <div class="row">
+      <span>
+        <input type="checkbox" onclick="togglePassword()"> Show password
+      </span>
+      <a href="#">Forgot password?</a>
+    </div>
+  </form>
+
+  <div class="row" style="justify-content:center; margin-top:14px;">
+    Don’t have account? &nbsp;<a href="#">Create one</a>
+  </div>
+</div>
+
+<!-- 🔥 Firebase + Login Logic -->
+<script type="module">
+  // Firebase imports
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+  // Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAy6y0_D7f7hnYlEMM8TvV-IGikVd5EUms",
+    authDomain: "login-page-3fe6d.firebaseapp.com",
+    projectId: "login-page-3fe6d",
+    storageBucket: "login-page-3fe6d.firebasestorage.app",
+    messagingSenderId: "513144038432",
+    appId: "1:513144038432:web:057eda860eea0ea1718845",
+    measurementId: "G-JZEH1VF5KV"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Form submit
+  document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    validateAndLogin();
+  });
+
+  function validateAndLogin() {
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    const gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+    const passwordPattern =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%!&_]).{8,}$/;
+
+    if (!gmailPattern.test(email)) {
+      alert("Enter a valid Gmail address (example@gmail.com)");
+      return;
+    }
+
+    if (!passwordPattern.test(password)) {
+      alert(
+        "Password must contain:\n" +
+        "• Minimum 8 characters\n" +
+        "• 1 Uppercase letter\n" +
+        "• 1 Lowercase letter\n" +
+        "• 1 Number\n" +
+        "• 1 Special character (@ # $ % & ! _ )"
+      );
+      return;
+    }
+
+    // Firebase Login
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        alert("Login Successful ✅");
+        // window.location.href = "dashboard.html"; // optional
+      })
+      .catch((error) => {
+        alert(error.message);
+      });
+  }
+
+  window.togglePassword = function () {
+    const pass = document.getElementById("password");
+    pass.type = pass.type === "password" ? "text" : "password";
+  };
+</script>
+
+</body>
+</html>
